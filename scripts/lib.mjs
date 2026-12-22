@@ -118,21 +118,28 @@ const TEXT = {
   },
   "triggers": {
     "sessionStarted": "a stream starts",
+    "sessionFirstSeen": "a stream is first seen",
     "sessionStopped": "a stream stops",
     "sessionTranscodeChanged": "transcoding starts or stops",
     "sessionPaused": "a stream is paused",
     "sessionHeldFor": "a stream has been paused for {{duration}}",
     "sessionHeldForTotal": "a stream has been paused for {{duration}} in total",
+    "sessionPlayedFor": "a viewer has played for {{duration}} without a break",
+    "sessionPlayedForReset": "a viewer has played for {{duration}} without a break or a pause of a minute or more",
+    "sessionWatched": "a stream counts as watched",
     "accountInactiveFor": "an account has been inactive for {{duration}}",
     "accountNewDevice": "an account plays from a new device",
     "accountTrustChanged": "an account's trust score changes",
+    "accountMediaDownloaded": "an account downloads media",
     "mediaAdded": "media is added",
     "mediaUpgraded": "media is upgraded",
     "serverDown": "a server goes down",
     "serverUp": "a server comes back up",
     "pluginUpdateAvailable": "a plugin update is available",
     "serverUpdateAvailable": "a server update is available",
-    "tracearrUpdateAvailable": "a Tracearr update is available"
+    "tracearrUpdateAvailable": "a Tracearr update is available",
+    "newsletterSent": "a newsletter is sent",
+    "newsletterFailed": "a newsletter send fails"
   },
   "operators": {
     "eq": "is",
@@ -152,6 +159,7 @@ const TEXT = {
     "travel_speed_kmh": "the travel speed",
     "unique_ips_in_window": "the number of IP addresses",
     "unique_devices_in_window": "the number of devices",
+    "downloads_in_window": "the number of downloads",
     "inactive_days": "the time since the last stream",
     "current_pause_minutes": "the current pause",
     "total_pause_minutes": "the total pause time",
@@ -311,13 +319,17 @@ const OPTIONS = {
 /** The camelCase key each trigger type reads its words under. */
 const TRIGGER_KEYS = {
   'session.started': 'sessionStarted',
+  'session.first_seen': 'sessionFirstSeen',
   'session.stopped': 'sessionStopped',
   'session.transcode_changed': 'sessionTranscodeChanged',
   'session.paused': 'sessionPaused',
   'session.held_for': 'sessionHeldFor',
+  'session.played_for': 'sessionPlayedFor',
+  'session.watched': 'sessionWatched',
   'account.inactive_for': 'accountInactiveFor',
   'account.new_device': 'accountNewDevice',
   'account.trust_changed': 'accountTrustChanged',
+  'account.media_downloaded': 'accountMediaDownloaded',
   'media.added': 'mediaAdded',
   'media.upgraded': 'mediaUpgraded',
   'server.down': 'serverDown',
@@ -325,6 +337,8 @@ const TRIGGER_KEYS = {
   'plugin.update_available': 'pluginUpdateAvailable',
   'server.update_available': 'serverUpdateAvailable',
   'tracearr.update_available': 'tracearrUpdateAvailable',
+  'newsletter.sent': 'newsletterSent',
+  'newsletter.failed': 'newsletterFailed',
 };
 
 /** The sentence is written for one reader, and the gallery's reader is metric. */
@@ -426,6 +440,13 @@ function describeTrigger(ctx, trigger) {
     const duration = durationText(ctx, trigger.params.minutes, 'minutes');
     return fill(
       TEXT.triggers[trigger.params.measure === 'total' ? 'sessionHeldForTotal' : 'sessionHeldFor'],
+      { duration }
+    );
+  }
+  if (trigger.type === 'session.played_for') {
+    const duration = durationText(ctx, trigger.params.minutes, 'minutes');
+    return fill(
+      TEXT.triggers[trigger.params.pauseResets ? 'sessionPlayedForReset' : 'sessionPlayedFor'],
       { duration }
     );
   }
